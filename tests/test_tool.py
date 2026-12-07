@@ -203,7 +203,7 @@ class ReportTests(unittest.TestCase):
 
 class CliTests(unittest.TestCase):
     def test_invalid_stdin_bytes_report_input_error(self) -> None:
-        result = subprocess.run([sys.executable, '-m', 'mcp_auth_metadata_check', '-'],
+        result = subprocess.run([sys.executable, '-B', '-m', 'mcp_auth_metadata_check', '-'],
                                 input=b'\xff', capture_output=True, timeout=5,
                                 env={'PYTHONIOENCODING': 'utf-8:strict'})
         self.assertEqual(result.returncode, 2)
@@ -211,7 +211,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.stderr, b'error: unable to read or parse bundle\n')
 
     def test_oversized_multibyte_pipe_is_rejected_without_eof(self) -> None:
-        proc = subprocess.Popen([sys.executable, '-m', 'mcp_auth_metadata_check', '-'],
+        proc = subprocess.Popen([sys.executable, '-B', '-m', 'mcp_auth_metadata_check', '-'],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             proc.stdin.write(('é' * 524288 + 'x').encode('utf-8'))
